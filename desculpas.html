@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Me desculpa, Baixinha</title>
-<meta name="claude:search" content="Um pedido de desculpas interativo e animado, em português. A pessoa abre um envelope, estoura palavras ditas sem pensar, segura um coração partido para consertar, aproxima dois corações e responde sim ou não. Ilustrado em rosa e vermelho, com um coração tagarela como personagem. Também: cartão de desculpas, carta de amor, me perdoa, sorry card.">
+<meta name="claude:search" content="Um pedido de desculpas interativo e animado, em português. A pessoa abre um envelope, estoura palavras ditas sem pensar, segura um coração partido para consertar, aproxima dois corações e responde a pergunta final, em que o botão Não cria pernas e foge pela tela. Ilustrado em rosa e vermelho, com um coração tagarela como personagem. Também: cartão de desculpas, carta de amor, me perdoa, sorry card.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--pink);color:var(--ink);font:500 17px/1.45 Grandstander,"Comic Sans MS",system-ui,sans-serif;overflow:hidden;transition:background .8s;-webkit-tap-highlight-color:transparent}
-body[data-s="2"]{background:#ffd3dc}body[data-s="3"],body[data-s="no"]{background:#3a0a20;color:#ffe3ea}
+body[data-s="2"]{background:#ffd3dc}body[data-s="3"]{background:#3a0a20;color:#ffe3ea}
 body[data-s="4"]{background:#ff9c7e}body[data-s="yes"]{background:#ffb3c6}
 h1{margin:0;font-weight:800;font-size:clamp(32px,8.4vw,50px);line-height:1.05;text-wrap:balance;outline:0}
 p{margin:0;max-width:34ch;text-wrap:balance}
@@ -93,16 +93,18 @@ input::-moz-range-thumb{width:50px;height:50px;border:0;border-radius:50%;backgr
 /* 5 pergunta */
 #h5{width:min(58vw,33vh,280px)}
 .ans{display:flex;gap:30px;align-items:center;justify-content:center;min-height:74px}
-#sim{font-size:22px;padding:8px 36px;transform:scale(var(--k,1));transition:transform .4s cubic-bezier(.2,1.8,.4,1)}
-#nao{background:#fff;border-radius:99px;min-height:54px;padding:8px 26px;box-shadow:0 6px 0 #d9698a;z-index:3;transition:transform .38s cubic-bezier(.2,1.5,.4,1)}
+#sim{font-size:22px;padding:8px 36px;position:relative;z-index:4;transform:translateX(var(--dx,0px)) scale(var(--k,1));transition:transform .4s cubic-bezier(.2,1.8,.4,1)}
+#nao{position:relative;background:#fff;border-radius:99px;min-height:54px;padding:8px 26px;box-shadow:0 6px 0 #d9698a;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}
+#nao.run{will-change:transform}
+.legs{position:absolute;left:50%;top:calc(100% + 5px);width:60px;margin-left:-30px;opacity:0;transform:scaleX(var(--f,1))}.run .legs{opacity:1}
+.legs path{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;transform-origin:20px 0;animation:leg var(--v,.4s) ease-in-out infinite alternate}.legs path+path{transform-origin:40px 0;animation-direction:alternate-reverse}
 #diz{min-height:3em;font-size:18px}
 
 /* finais */
 .amo{font-weight:800;font-size:clamp(28px,7.6vw,42px);line-height:1.1;color:#a30d2b}
 .hug{display:flex;justify-content:center;align-items:flex-end;width:min(86vw,58vh,460px)}.hug>div{width:54%}.hug>div:first-child{margin-right:-9%;rotate:5deg}.hug>div:last-child{rotate:-5deg;width:41%}
-#hn{width:min(52vw,32vh,260px)}
 .end{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}
-.wa{display:flex;align-items:center;text-decoration:none}.lk{min-height:48px;padding:0 12px;text-decoration:underline;text-underline-offset:5px}
+.wa{display:flex;align-items:center;text-decoration:none}
 
 @keyframes spin{to{transform:rotate(1turn)}}
 @keyframes bob{to{transform:translateY(-34px) rotate(14deg)}}
@@ -112,6 +114,7 @@ input::-moz-range-thumb{width:50px;height:50px;border:0;border-radius:50%;backgr
 @keyframes wig{0%,70%,100%{transform:none}76%{transform:rotate(-3deg)}84%{transform:rotate(3deg)}92%{transform:rotate(-2deg)}}
 @keyframes shake{0%,100%{transform:none}30%{transform:translate(3px,-3px) rotate(1.5deg)}65%{transform:translate(-3px,2px) rotate(-1.5deg)}}
 @keyframes pop{0%{transform:scale(1.3)}45%{transform:scale(.8)}}
+@keyframes leg{from{transform:rotate(34deg)}to{transform:rotate(-34deg)}}
 @keyframes rain{to{transform:translateY(125vh)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important}}
 @media(max-height:560px){h1{font-size:28px}.env{margin-top:12vh}}
@@ -156,24 +159,18 @@ input::-moz-range-thumb{width:50px;height:50px;border:0;border-radius:50%;backgr
 <section id="s5"><div class="bg floaty" id="fl5"></div>
   <div id="h5" class="bounce"></div>
   <h1 tabindex="-1">Baixinha, aceita minhas desculpas?</h1>
-  <p id="diz" aria-live="polite">Pode responder com sinceridade.</p>
-  <div class="ans"><button class="go" id="sim">Sim</button><button id="nao">Não</button></div>
+  <p id="diz" aria-live="polite">Responde com o coração.</p>
+  <div class="ans"><button class="go" id="sim">Sim</button><button id="nao">Não<svg class="legs" viewBox="0 0 60 30" aria-hidden="true"><path d="M20 0v24h9"/><path d="M40 0v24h9"/></svg></button></div>
 </section>
 
 <section id="syes"><div class="bg rays"></div>
   <div class="hug bounce" id="hug"></div>
-  <h1 tabindex="-1">Que alívio, Baixinha!</h1>
+  <h1 tabindex="-1">Que alívio!</h1>
   <p>Daqui pra frente, vou pensar antes de falar. E vou falar mais do quanto você é importante pra mim.</p>
-  <p class="amo">Eu te amo muito.</p>
-  <div class="end"><a class="go wa" target="_blank" rel="noopener" id="w1">Responder no WhatsApp</a><button class="lk" data-go="1">Ver de novo</button></div>
+  <p class="amo">Eu te amo, Baixinha.</p>
+  <div class="end"><a class="go wa" target="_blank" rel="noopener" id="w1">Responder no WhatsApp</a></div>
 </section>
 
-<section id="sno">
-  <div id="hn"></div>
-  <h1 tabindex="-1">Tudo bem, Baixinha. Eu&nbsp;entendo.</h1>
-  <p>Você não precisa decidir agora. Quando quiser conversar, eu vou ouvir antes de falar. E continuo te amando.</p>
-  <div class="end"><a class="go wa" target="_blank" rel="noopener" id="w2">Responder no WhatsApp</a><button class="lk" data-go="5">Mudei de ideia</button></div>
-</section>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <script>
@@ -181,7 +178,6 @@ input::-moz-range-thumb{width:50px;height:50px;border:0;border-radius:50%;backgr
 /* ====== PERSONALIZE AQUI ====== */
 const PARA = 'minha Baixinha';   // aparece no envelope; vazio mostra "Para você"
 const RESP_SIM = 'Sim, eu aceito suas desculpas ❤️';
-const RESP_NAO = 'Vi seu pedido de desculpas. Ainda não, mas vamos conversar.';
 const PALAVRAS = [ // [o que saiu sem pensar, o que aparece ao estourar]
   ['Blá blá blá!', 'Falei rápido demais.'],
   ['Tanto faz!', 'Não era o que eu sentia.'],
@@ -251,7 +247,7 @@ const spots=[[6,12,70],[82,16,96],[10,74,110],[84,70,64],[46,90,54],[68,6,44]];
 $('fl').innerHTML=$('fl5').innerHTML=spots.map(([x,y,w],i)=>mini('#ff86a5',`left:${x}%;top:${y}%;width:${w}px;animation-delay:-${i*1.7}s;rotate:${i*23-50}deg`)).join('');
 $('rain').innerHTML=Array.from({length:22},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${1.6+i%5*.35}s;animation-delay:-${i*.31}s"></i>`).join('');
 $('para').textContent=PARA?'Para '+PARA:'Para você';
-$('w1').href='https://wa.me/?text='+encodeURIComponent(RESP_SIM);$('w2').href='https://wa.me/?text='+encodeURIComponent(RESP_NAO);
+$('w1').href='https://wa.me/?text='+encodeURIComponent(RESP_SIM);
 $('seal').innerHTML=`<svg viewBox="0 0 100 100"><path d="M50 3q12 8 25 6q6 11 18 18q-2 13 5 24q-8 11-7 24q-13 4-20 15q-13-3-25 4q-11-8-24-6q-5-12-17-18q3-13-3-25q8-10 8-23q13-4 20-14q12 3 20-5Z" fill="#e8233f"/><circle cx="50" cy="50" r="33" fill="#b20f2c"/><path d="${H}" transform="translate(29 31) scale(.21)" fill="#ff8095"/></svg>`;
 
 /* 3: coracao partido */
@@ -272,19 +268,37 @@ $('mend').onpointerdown=e=>{hold(e);try{$('mend').setPointerCapture(e.pointerId)
 $('mend').onpointerup=$('mend').onpointercancel=$('mend').onblur=drop;$('mend').oncontextmenu=e=>e.preventDefault();
 $('mend').onkeydown=e=>{if((e.key==' '||e.key=='Enter')&&!e.repeat)hold(e)};$('mend').onkeyup=drop;
 
-/* 5: o "nao" foge tres vezes e depois para, para a resposta valer */
-let flee=0;
-const DIZ=['Ei, espera aí!','Opa, escorregou!','Só mais uma chance?','Tá bom, parei. Se for não, eu respeito.'];
-const dodge=()=>{const b=$('nao');flee++;$('diz').textContent=DIZ[flee-1];$('sim').style.setProperty('--k',1+Math.min(flee,3)*.09);tone(380,0,.16,'square',.04,820);
-  if(flee>3){b.style.transform='';$('h5').innerHTML=heart('shy');return}
-  const r=$('s5').getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,o=b.parentNode.getBoundingClientRect(),hx=b.offsetLeft+(b.offsetParent==b.parentNode?o.x:0),hy=b.offsetTop+(b.offsetParent==b.parentNode?o.y:0);
-  const [fx,fy]=[[.04,.14],[.96,.3],[.5,.97]][flee-1];
-  b.style.transform=`translate(${12+fx*(r.width-w-24)-hx}px,${12+fy*(r.height-h-24)-hy}px) rotate(${[-9,8,-4][flee-1]}deg)`};
-$('nao').onpointerenter=e=>{if(e.pointerType=='mouse'&&flee<4)dodge()};
-let block=false;
-$('nao').onpointerdown=e=>{block=false;if(e.pointerType!='mouse'&&flee<4){block=true;dodge()}};
-$('nao').onclick=()=>{if(block){block=false;return}tone(300,0,.5,'triangle',.1,220);go('no')};
-$('sim').onclick=()=>go('yes');
+/* 5: o "nao" cria pernas, passeia pela tela e corre quando ela chega perto */
+const DIZ=['Ei, volta aqui!','Opa, o Não fugiu!','Ele tem perninhas, viu?','Quase! Mas não.','O Sim está paradinho ali, ó.','Esse Não corre muito!','Ele não quer ser escolhido, Baixinha.'];
+const nao=$('nao');
+let flee=0,N=null,mouse=null,fast=0,lastFlee=0,lastTry=-1e4;
+const room=()=>({w:innerWidth-nao.offsetWidth-24,h:innerHeight-nao.offsetHeight-104});
+const over=(x,y,q,m=10)=>x<q.right+m&&x+nao.offsetWidth>q.left-m&&y<q.bottom+m&&y+nao.offsetHeight+28>q.top-m;
+const cross=(x,y,q)=>{for(let k=.12;k<=1;k+=.04)if(over(N.x+(x-N.x)*k,N.y+(y-N.y)*k,q))return true;return false};
+const pick=from=>{const m=room(),q=$('sim').getBoundingClientRect(),sx=q.x+q.width/2,sy=q.y+q.height/2;let best,bs=-1e9;
+  for(let i=0;i<40;i++){const x=12+Math.random()*m.w,y=62+Math.random()*m.h,cx=x+nao.offsetWidth/2,cy=y+nao.offsetHeight/2;
+    let v=from?Math.hypot(cx-from.x,cy-from.y):Math.random()*200;if(Math.hypot(cx-sx,cy-sy)<q.width/2+80)v-=2000;if(N&&cross(x,y,q))v-=1000;if(v>bs){bs=v;best={x,y}}}
+  return best};
+const put=()=>{nao.style.transform=`translate(${N.x-N.hx}px,${N.y-N.hy}px) rotate(${N.fast?N.d*9:N.d*2}deg)`};
+const home=()=>{nao.style.transform='';const q=nao.getBoundingClientRect();return{hx:q.x,hy:q.y}};
+const flush=(from,t=performance.now())=>{if(cur!='5'||t-lastFlee<260)return;lastFlee=t;flee++;
+  $('diz').textContent=DIZ[(flee-1)%DIZ.length];$('sim').style.setProperty('--k',1+Math.min(flee,6)*.08);tone(380,0,.16,'square',.04,820);
+  const fresh=!N;if(fresh){const o=home();N={...o,x:o.hx,y:o.hy,d:1,t};nao.classList.add('run');$('sim').style.setProperty('--dx',(nao.offsetWidth+30)/2+'px')}
+  N.go=pick(from);fast=t+900;
+  if(calm){N.x=N.go.x;N.y=N.go.y;put()}else if(fresh)requestAnimationFrame(walk)};
+const walk=t=>{if(!N||cur!='5')return;const dt=Math.min(40,t-N.t)/1000;N.t=t;
+  if(mouse&&Math.hypot(N.x+nao.offsetWidth/2-mouse.x,N.y+nao.offsetHeight/2-mouse.y)<105)flush(mouse,t);
+  let dx=N.go.x-N.x,dy=N.go.y-N.y,l=Math.hypot(dx,dy);N.fast=t<fast;const v=(N.fast?950:85)*dt;
+  if(l<=v){N.x=N.go.x;N.y=N.go.y;N.go=pick();fast=0}else{N.x+=dx/l*v;N.y+=dy/l*v;if(Math.abs(dx)>4)N.d=dx>0?1:-1}
+  nao.style.setProperty('--f',N.d);nao.style.setProperty('--v',N.fast?'.09s':'.3s');put();requestAnimationFrame(walk)};
+const pos=e=>({x:e.clientX,y:e.clientY});
+addEventListener('pointermove',e=>{mouse=e.pointerType=='mouse'?pos(e):null});
+nao.onpointerenter=e=>{if(e.pointerType=='mouse'){lastTry=performance.now();flush(pos(e))}};
+nao.onpointerdown=e=>{e.preventDefault();lastTry=performance.now();flush(pos(e))};
+nao.onclick=e=>{if(!e.detail){const q=nao.getBoundingClientRect();flush({x:q.x,y:q.y})}};
+addEventListener('resize',()=>{if(N&&cur=='5'){Object.assign(N,home());const m=room();N.x=Math.min(N.x,12+m.w);N.y=Math.min(N.y,62+m.h);N.go=pick();put()}});
+// clique que mirava o "nao" nunca vale como "sim"
+$('sim').onclick=e=>{if(e.detail){const q=nao.getBoundingClientRect(),i=e.clientX>q.left-6&&e.clientX<q.right+6&&e.clientY>q.top-6&&e.clientY<q.bottom+6;if(i||performance.now()-lastTry<450)return flush(pos(e))}go('yes')};
 
 const INIT={
   1(){$('env').classList.remove('open');$('env').disabled=false;$('h1').innerHTML=heart('shy')},
@@ -295,15 +309,13 @@ const INIT={
   3(){p=0;done=held=false;$('mend').innerHTML=svg(`<clipPath id="cl"><path d="M-60 -20L${zz}L-60 240Z"/></clipPath><clipPath id="cr"><path d="M260 -20L${zz}L260 240Z"/></clipPath><g id="hl"><g clip-path="url(#cl)">${raw('sad')}</g></g><g id="hr"><g clip-path="url(#cr)">${raw('sad')}</g></g>${stitches}`);
     $('t3').textContent='E eu sei que palavra também machuca';$('p3').textContent='Segure o coração com o dedo e me ajude a consertar.';$('bar').classList.remove('hide');$('g3').classList.add('hide');$('mend').setAttribute('aria-label','Segure para consertar o coração');mend();last=performance.now();requestAnimationFrame(tick)},
   4(){const r=$('perto');r.value=0;r.disabled=false;$('s4').style.setProperty('--p',0);$('s4').style.setProperty('--r','0deg');$('eu').innerHTML=heart('shy');$('vc').innerHTML=heart('shy',CREAM);$('frase').classList.add('hide');$('g4').classList.add('hide');$('lb').classList.remove('hide')},
-  5(){flee=0;block=false;$('nao').style.transform='';$('sim').style.setProperty('--k',1);$('h5').innerHTML=heart('hope');$('diz').textContent='Pode responder com sinceridade.'},
-  yes(){$('hug').innerHTML=`<div>${heart('joy')}</div><div>${heart('joy',CREAM)}</div>`;chime([523,659,784,1047,784,1047,1319]);add(innerWidth/2,innerHeight*.4,60,13);add(0,-20,30,3,true);party=setInterval(()=>{if(!document.hidden)add(0,-20,9,3,true)},650)},
-  no(){$('hn').innerHTML=heart('shy')}
+  5(){flee=0;N=null;lastFlee=0;lastTry=-1e4;nao.classList.remove('run');nao.style.transform='';$('sim').style.setProperty('--k',1);$('sim').style.setProperty('--dx','0px');$('h5').innerHTML=heart('hope');$('diz').textContent='Responde com o coração.'},
+  yes(){$('hug').innerHTML=`<div>${heart('joy')}</div><div>${heart('joy',CREAM)}</div>`;chime([523,659,784,1047,784,1047,1319]);add(innerWidth/2,innerHeight*.4,60,13);add(0,-20,30,3,true);party=setInterval(()=>{if(!document.hidden)add(0,-20,9,3,true)},650)}
 };
 $('env').onclick=()=>{$('env').disabled=true;$('env').classList.add('open');chime([523,659,784]);at($('seal'),16,7);setTimeout(()=>go(2),calm?600:1900)};
 $('g2').onclick=()=>go(3);$('g3').onclick=()=>go(4);$('g4').onclick=()=>go(5);
 $('perto').oninput=e=>{const v=e.target.value/100;$('s4').style.setProperty('--p',v);$('s4').style.setProperty('--r',calm?'0deg':Math.sin(v*34)*5+'deg');
   if(v>=.97){e.target.disabled=true;$('s4').style.setProperty('--p',1);$('s4').style.setProperty('--r','3deg');$('eu').innerHTML=heart('joy');$('vc').innerHTML=heart('joy',CREAM);$('frase').classList.remove('hide');$('lb').classList.add('hide');$('g4').classList.remove('hide');at($('eu').parentNode,1,1);const q=$('eu').getBoundingClientRect();add(q.right,q.top+q.height*.3,40,9);chime([440,554,659,880])}};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:cur}));
 const start=d=>go(INIT[d?.s]?d.s:'1',true);
